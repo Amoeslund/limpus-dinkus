@@ -43,6 +43,8 @@ describe('roster parsing', () => {
     const h = [{ at: T0, level: 30 }, { at: T0 + 2 * DAY, level: 32 }, { at: T0 + 9 * DAY, level: 35 }];
     expect(levelGain(h, 35, T0 + 10 * DAY)).toEqual({ gain: 3, partial: false });
     expect(levelGain(h.slice(0, 1), 30, T0 + DAY)).toEqual({ gain: 0, partial: true });
+    expect(levelGain(h, 35, T0 + 10 * DAY, 3 * DAY)).toEqual({ gain: 3, partial: false });
+    expect(levelGain(h, 35, T0 + 13 * DAY, 3 * DAY)).toEqual({ gain: 0, partial: false });
   });
 });
 
@@ -92,6 +94,19 @@ describe('admin roster page', () => {
     expect(html).toContain('Raider');
     expect(html).toContain('3d ago');
     expect(html).toContain('1h30');
+  });
+
+  it('hides max-level members when the toggle is on, and keeps it in the sort links', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    await pollArmory(env.DB, now - 60, fakeFetch(armory([member('Prim', 'Ordial', 60, 3), member('Knee', 'Punter', 42, 4)])));
+    const get = async (qs: string) => (await SELF.fetch('https://x/admin/roster' + qs, { headers: { cookie: await adminCookie() } })).text();
+    const all = await get('');
+    expect(all).toContain('Prim Ordial');
+    expect(all).toContain('+3d');
+    const hidden = await get('?hide60=1');
+    expect(hidden).not.toContain('Prim Ordial');
+    expect(hidden).toContain('Knee Punter');
+    expect(hidden).toContain('/admin/roster?sort=gain3d&amp;hide60=1');
   });
 
   it('rejects a bad report and keeps the text', async () => {

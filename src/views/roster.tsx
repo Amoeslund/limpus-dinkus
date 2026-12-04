@@ -15,7 +15,7 @@ th a{color:inherit;text-decoration:none} th a.on{color:var(--gold2)}
 td a.plain{color:inherit;text-decoration:none} td a.plain:hover{text-decoration:underline}
 `;
 
-export const SORTS = ['name', 'level', 'gain', 'rank', 'online', 'played', 'dungeon', 'ilvl', 'effort'] as const;
+export const SORTS = ['name', 'level', 'gain3d', 'gain', 'rank', 'online', 'played', 'dungeon', 'ilvl', 'effort'] as const;
 export type RosterSort = (typeof SORTS)[number];
 
 const DAY = 86400;
@@ -51,6 +51,7 @@ export function sortRows(rows: RosterRow[], sort: RosterSort): RosterRow[] {
     switch (sort) {
       case 'name': return r.display.toLowerCase();
       case 'level': return -r.level;
+      case 'gain3d': return -r.gain3d;
       case 'gain': return -r.gain;
       case 'rank': return r.rankId ?? 99;
       case 'online': return -(r.lastOnline ?? 0);
@@ -69,18 +70,19 @@ export function sortRows(rows: RosterRow[], sort: RosterSort): RosterRow[] {
 }
 
 export const RosterPage = (p: {
-  data: RosterData; now: number; maxLevel: number; sort: RosterSort; rank: number | null;
+  data: RosterData; now: number; maxLevel: number; sort: RosterSort; rank: number | null; hideMax?: boolean;
   imported?: string; error?: string; pulseText?: string;
 }) => {
   const { data, now } = p;
-  const rows = sortRows(p.rank === null ? data.rows : data.rows.filter((r) => r.rankId === p.rank), p.sort);
+  const rows = sortRows(data.rows.filter((r) => (p.rank === null || r.rankId === p.rank) && !(p.hideMax && r.level >= p.maxLevel)), p.sort);
   const rankIds = [...new Set(data.rows.map((r) => r.rankId).filter((x): x is number => x !== null))].sort((a, b) => a - b);
   const rankLabel = (id: number) => data.ranks.find((r) => r.id === id)?.name ?? (id === 0 ? 'Guild Master' : `Rank ${id}`);
-  const q = (o: { sort?: string; rank?: number | null }) => {
+  const q = (o: { sort?: string; rank?: number | null; hideMax?: boolean }) => {
     const sp = new URLSearchParams();
-    const sort = o.sort ?? p.sort, rank = o.rank === undefined ? p.rank : o.rank;
+    const sort = o.sort ?? p.sort, rank = o.rank === undefined ? p.rank : o.rank, hideMax = o.hideMax ?? !!p.hideMax;
     if (sort !== 'rank') sp.set('sort', sort);
     if (rank !== null) sp.set('rank', String(rank));
+    if (hideMax) sp.set('hide60', '1');
     const s = sp.toString();
     return '/admin/roster' + (s ? '?' + s : '');
   };
@@ -114,10 +116,13 @@ export const RosterPage = (p: {
           <a href={q({ rank: null })} class={p.rank === null ? 'on' : ''}>All ranks</a>
           {rankIds.map((id) => <a href={q({ rank: id })} class={p.rank === id ? 'on' : ''}>{rankLabel(id)}</a>)}
         </div>
+        <div class="filters">
+          <a href={q({ hideMax: !p.hideMax })} class={p.hideMax ? 'on' : ''}>Hide level {p.maxLevel}</a>
+        </div>
         <div class="scroll">
           <table>
             <tr>
-              <Th k="name" label="Name" /><th>Class</th><Th k="level" label="Level" c /><Th k="gain" label="+7d" c />
+              <Th k="name" label="Name" /><th>Class</th><Th k="level" label="Level" c /><Th k="gain3d" label="+3d" c /><Th k="gain" label="+7d" c />
               <Th k="rank" label="Rank" /><Th k="online" label="Last online" /><Th k="played" label="Seen 7d" c /><th class="c">Avg/day</th>
               <Th k="dungeon" label="Dungeon 7d" c /><Th k="ilvl" label="iLvl" c /><th class="c">New gear 7d</th><Th k="effort" label="Effort" c />
             </tr>
@@ -128,6 +133,9 @@ export const RosterPage = (p: {
                   <td><a class="plain" href={`/admin/roster/member/${encodeURIComponent(r.nameKey)}`}>{r.display}</a></td>
                   <td>{r.cls ?? ''}</td>
                   <td class="c">{r.level}</td>
+                  <td class={'c ' + (r.gain3d > 0 ? 'good' : '')} title={r.partial3d ? `Tracked since ${formatDateTime(r.firstSeen)}` : ''}>
+                    {r.partial3d ? '~' : ''}{r.gain3d > 0 ? '+' : ''}{r.gain3d}
+                  </td>
                   <td class={'c ' + (stalled ? 'bad' : r.gain > 0 ? 'good' : '')} title={r.partial ? `Tracked since ${formatDateTime(r.firstSeen)}` : ''}>
                     {r.partial ? '~' : ''}{r.gain > 0 ? '+' : ''}{r.gain}
                   </td>
@@ -152,7 +160,7 @@ export const RosterPage = (p: {
           </table>
         </div>
         <p class="alt">
-          +7d: levels gained in the last 7 days (~ = tracked for less than 7 days); red when below max level and no gain.
+          +3d / +7d: levels gained in the last 3 / 7 days (~ = tracked for less than that); +7d is red when below max level and no gain.
           Last online: green under 2 days, yellow under 7, red 7+ (Guild Pulse or the armory's last update, whichever is newer).
           iLvl: average equipped item level, with the change over 7 days. New gear 7d: dungeon drops + other non-raid items first seen in 7 days.
         </p>

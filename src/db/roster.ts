@@ -75,7 +75,7 @@ export async function saveGuildPulse(db: D1Database, r: PulseReport) {
 
 export type RosterRow = {
   nameKey: string; display: string; cls: string | null; level: number; rankId: number | null; rank: string | null;
-  gain: number; partial: boolean; firstSeen: number;
+  gain: number; partial: boolean; gain3d: number; partial3d: boolean; firstSeen: number;
   lastOnline: number | null; seen7d: number | null; avgDay: number | null; share: number | null; reportedAt: number | null;
   dungeon7d: number | null; raid7d: number | null;
   /** Average item level from the armory, its change over 7 days, and non-raid items first seen in 7 days. */
@@ -123,6 +123,7 @@ export async function loadRoster(db: D1Database, now: number): Promise<RosterDat
   const rankName = new Map((ranks.results as any[]).map((r) => [r.rank_id as number, r.name as string]));
   const rows: RosterRow[] = (members.results as any[]).map((m) => {
     const g = levelGain(hist.get(m.name_key) ?? [], m.level, now);
+    const g3 = levelGain(hist.get(m.name_key) ?? [], m.level, now, 3 * 86400);
     const hasGear = m.ilvl !== null && m.ilvl !== undefined;
     const ig = hasGear ? levelGain(ilvlHist.get(m.name_key) ?? [], m.ilvl, now) : null;
     const f = fresh.get(m.name_key) ?? { dungeon: 0, other: 0 };
@@ -132,7 +133,8 @@ export async function loadRoster(db: D1Database, now: number): Promise<RosterDat
     const lastOnline = Math.max(m.last_online ?? 0, m.armory_updated ?? 0) || null;
     const row = {
       nameKey: m.name_key, display: m.display_name, cls: m.class, level: m.level, rankId: m.rank_id,
-      rank: m.rank_id === null ? null : rankName.get(m.rank_id) ?? null, gain: g.gain, partial: g.partial, firstSeen: m.first_seen,
+      rank: m.rank_id === null ? null : rankName.get(m.rank_id) ?? null, gain: g.gain, partial: g.partial,
+      gain3d: g3.gain, partial3d: g3.partial, firstSeen: m.first_seen,
       lastOnline, seen7d, avgDay: m.reported_at ? m.avg_day : null,
       share: m.reported_at ? m.share : null, reportedAt: m.reported_at ?? null, dungeon7d, raid7d,
       ilvl: hasGear ? m.ilvl : null, ilvlGain: ig ? ig.gain : null, ilvlPartial: ig ? ig.partial : true,
