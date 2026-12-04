@@ -227,11 +227,12 @@ async function rosterPage(c: any, opts: { imported?: string; error?: string; pul
   const sort: RosterSort = (SORTS as readonly string[]).includes(sortQ) ? (sortQ as RosterSort) : 'rank';
   const rankQ = c.req.query('rank');
   const rank = rankQ !== undefined && /^\d+$/.test(rankQ) ? Number(rankQ) : null;
+  const hideMax = c.req.query('hide60') === '1';
   const instances = await listInstances(c.env.DB);
   return c.html(
     <Layout title="Admin: roster" nav={{ instances }} admin>
       <style dangerouslySetInnerHTML={{ __html: ADMIN_CSS + ROSTER_CSS }} />
-      <RosterPage data={await loadRoster(c.env.DB, now)} now={now} maxLevel={MAX_LEVEL} sort={sort} rank={rank}
+      <RosterPage data={await loadRoster(c.env.DB, now)} now={now} maxLevel={MAX_LEVEL} sort={sort} rank={rank} hideMax={hideMax}
         imported={opts.imported ?? c.req.query('imported')} error={opts.error} pulseText={opts.pulseText} />
     </Layout>,
     opts.status ?? 200,
