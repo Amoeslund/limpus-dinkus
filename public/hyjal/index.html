@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyjal Summit cheat sheet</title>
+<meta name="claude:search" content="A one-page raid cheat sheet for the 20-player Hyjal Summit raid in WoW Forever. It shows the wing route, tank count per boss, and three or four quick strategy lines for each of the 13 bosses, with dispel and resistance tags. Dark forest-night page with boss cards in a grid, printable as a single sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c211c;--panel:#12302a;--line:#24493f;--ink:#eef3ee;--mute:#a9c1b7;--moon:#d9e6f2;--acc:#ff7a52;--leaf:#7fd1a4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,48px)/1.05 Cinzel,Georgia,serif;margin:0;color:var(--moon)}
+h2{font:700 18px/1.1 Cinzel,Georgia,serif;margin:0 0 10px;color:var(--moon)}
+h3{font-size:16px;margin:0;line-height:1.2}
+p{margin:0}
+.top{background:linear-gradient(180deg,#081815,#0c211c)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;color:var(--mute)}
+.meta b{color:var(--ink)}
+.route{display:grid;grid-template-columns:minmax(0,.8fr) auto minmax(0,3fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin-top:22px}
+.arrow{align-self:center;color:var(--acc);font-size:22px}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.node small{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
+.wings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.node ul{list-style:none;margin:0;padding:0}
+.node li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}
+.node li:first-child{border-top:0}
+.t{font-weight:700;white-space:nowrap;color:var(--leaf)}
+.t.hi{color:var(--acc)}
+.legend{margin-top:10px;color:var(--mute);font-size:13px}
+.legend .t{margin-right:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .w{color:var(--mute);font-size:13px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:2px 0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+.tag.d{color:var(--moon);border-color:#3f6a8a}
+.tag.r{color:var(--leaf);border-color:#2f6b4f}
+.tag.x{color:var(--acc);border-color:#7a3a28}
+.note{color:var(--mute);font-size:13px;margin-top:16px}
+.note a{color:var(--moon)}
+@media(max-width:820px){.route{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center}}
+@media(max-width:560px){.wings{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ @page{size:A4 landscape;margin:7mm}
+ :root{--bg:#fff;--panel:#fff;--line:#bbb;--ink:#000;--mute:#444;--moon:#000;--acc:#c2360f;--leaf:#1d6b45}
+ body{font-size:8.6px;line-height:1.3}
+ .band{padding:0 0 5px}
+ h1{font-size:20px}h2{font-size:11px;margin-bottom:4px}h3{font-size:9.5px}
+ .meta{margin-top:3px;gap:2px 12px}.route{margin-top:5px;gap:5px}.node{padding:5px}.node small,.legend,.tag,.card .w,.note{font-size:7.5px}
+ .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.card{padding:5px 6px;gap:3px;break-inside:avoid}.card li{margin:0}.card ul{padding-left:10px}
+ .tag{padding:0 4px}.top{background:none}
+}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1>Hyjal Summit cheat sheet</h1>
+<div class="meta"><span><b>20 players</b> · weekly lockout · no attunement</span><span><b>Setup:</b> 2 tanks, 4–5 healers, rest DPS (bring a 3rd tank for Minderel)</span><span><b>Entrance:</b> Rootspire, Mount Hyjal ~89, 32</span><span><b>Raid buffs:</b> Nature res (Shaman/Hunter), Shadow res (Priest/Paladin), Fear Ward / Tremor Totem</span></div>
+<div class="route">
+ <div class="node"><small>Start</small><ul><li><span>Bandalar</span><span class="t hi">2–3</span></li></ul></div>
+ <div class="arrow" aria-hidden="true">→</div>
+ <div class="node"><small>Three wings, any order (first full clears did Verdant → Undergrove → Southern)</small><div class="wings" id="wings"></div></div>
+ <div class="arrow" aria-hidden="true">→</div>
+ <div class="node"><small>Rootspire finale</small><ul id="final"></ul></div>
+</div>
+<p class="legend">Number = tanks recommended. <span class="t hi">orange</span> = a guide suggests 3. Only Elder Minderel needs 3 outright; the others are optional for progression or comfort.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Boss by boss</h2>
+<div class="grid" id="grid"></div>
+<p class="note">Sources: Warcraft Tavern, Method, Conquest Capped, Timesaver, Frostyboost (Dec 2026). Council of Thorns, Nythus and The Wild King come from early tactics on one site only, so double-check them against newer guides. Spelling of Nythus varies (Dreambound / Dreadbound).</p>
+</div></section>
+
+<script>
+{
+const B=[
+{n:"Bandalar",w:"Rootspire · start",t:"2–3",hi:1,s:["MT faces boss away: Wild Slash is a 15 yd Nature cone","OT grabs the 7 Treants from Force of Nature; AoE them before the next cast","Heaven's Wrath (3 players): spread 10 yd, can't be dispelled","Dispel Entangling Roots fast"],g:[["d","Magic"],["r","Nature res"]]},
+{n:"Old Gloomlurker",w:"Undergrove",t:"2",s:["Don't touch the water before the pull; leaving it mid-fight resets the boss","Mist hides the boss: tank goes in first","OT holds Foglurker (hits hard, needs a dedicated healer)","Find and kill the Mist-Forgotten Horrors; ping to regroup after knockbacks"],g:[["r","Nature res"]]},
+{n:"Gharalis the Abyssal",w:"Undergrove",t:"2",s:["Pre-fight: put the Pearls of Elune on the pedestals before time runs out (Druids in Aquatic Form)","Pull from the platform's outer edge; tanks swap on Vicious Bite","Reeking Miasma: jump in the water to clear it, so stay near edges","Tank Kathris to ~60%; she possesses Gharalis (+20% damage taken), then use cooldowns. Fight ends when Kathris hits ~40%"]},
+{n:"Kathris the Haunted",w:"Undergrove",t:"1–2",s:["DPS check: starts at 40%. Pull to the room edge","Soul Tether at 30/20/10%: debuffed players spread but stay in AoE range; avoid Shadow puddles","Interrupt every Shriek (6s raid silence)","Stuns, slows and AoE on Undead adds"],g:[["r","Shadow res"],["x","Fear Ward / Tremor"],["x","Interrupts"]]},
+{n:"Ancient of Decay",w:"Verdant Labyrinth",t:"2–3",hi:1,s:["Tanks swap on Rotting Breath (stacking −25% healing); only the active tank in front","Cleanse the Mycosis disease","Putrefaction cast: everyone moves away at once (mushrooms spawn where you stood)","Bring a 3rd tank if Spore-Scarred stacks get high"],g:[["d","Disease"],["r","Nature res"]]},
+{n:"Time-Lost Battalion",w:"Verdant Labyrinth",t:"2–3",hi:1,s:["Vaelorian: tank kites along the edge (fel fire), dispel Fel Kindling, spread for meteors","Basaltus: dodge Boulder Toss, heal through Avalanche Wave, decurse Curse of the Mountain","Astraea: players with Arcane Bloom run out before the dispel; burn through Prismatic Aegis","Cleave the adds; dispel Poison Spear"],g:[["d","Magic"],["d","Curse"],["d","Poison"]]},
+{n:"Sylvestris Dusksong",w:"Verdant Labyrinth",t:"2",s:["Shares health with Stormwraith; they mount together at ~60%","OT picks her up after Charged Shot knocks the MT back","Spread for Ricochet and Storm Leap; leave Rain of Arrows","Decurse Ruination; move away from others during Lightning Aura"],g:[["d","Curse"],["r","Nature res"]]},
+{n:"Anara Chillwind",w:"Southern Peaks",t:"2",s:["Lunar/Umbral Fire on tank: OT taunts, debuffed tank runs out","Take marked players to the outer edge, then dispel","Raid at full HP before Starfall; stop hitting her while a Bulwark shield is up","Never get pulled into Singularity: instant death"],g:[["d","Magic"],["r","Shadow res"]]},
+{n:"Elder Minderel",w:"Southern Peaks",t:"3",hi:1,s:["P1: healers keep Ala'ro (the friendly bear) alive; 1 tank per Huntress, kept apart; kill Druids of the Claw first","P2: avoid the Cyclone cone; stop DPS during Thorns Aura","Remove Enfeeble within 10s; cure Bloom and Wither","Crystallize (10s stun, +Fire damage taken): use potions and cooldowns. Keep adds out of the water"],g:[["d","Curse"],["d","Poison"],["d","Disease"]]},
+{n:"Tracker Stillwind",w:"Southern Peaks",t:"2",s:["Tank mid-plateau away from edges; swap on Pierce Armor","Howling Wind (<25%): stop DPS, hold position; being blown off the edge kills you","Frost traps arm after 3s and stay all fight: move off fast","Step sideways out of Multi-Shot; heal Serrated Barb targets first; cooldowns for the last 20%"]},
+{n:"Council of Thorns",w:"Rootspire",t:"2–3",hi:1,s:["Every council druid needs a tank; melee caused most early wipes, so keep tank cooldowns rolling","Move out of Hurricane","Mass Insect Swarm: −25% hit and heavy Nature damage"],g:[["r","Nature res"]]},
+{n:"Nythus the Dreambound",w:"Rootspire",t:"?",s:["Spread: Emerald Lightning chains between nearby players","Dreamless Waking = stun + double damage: burn it","Unstable Dream gives mana regen + 15% haste","Leave the Dream when it collapses or you die; watch Crushing Brambles"]},
+{n:"The Wild King",w:"Rootspire · end",t:"?",s:["Kill or avoid Wild Spirits (one every 8s) before they reach the raid","Never stand in Assimilation pools (they heal him)","Dire Laceration halves tank healing: swap tanks","Dreadful Screech fear: Fear Ward and Tremor. Save healer mana for the last third (Wild and Spider forms)"],g:[["x","Fear Ward / Tremor"]]}
+];
+const tk=b=>`<span class="t${b.hi?' hi':''}">${b.t}</span>`;
+const row=b=>`<li><span>${b.n}</span>${tk(b)}</li>`;
+const wings=["Undergrove","Verdant Labyrinth","Southern Peaks"];
+document.getElementById('wings').innerHTML=wings.map(w=>`<div><small>${w}</small><ul>${B.filter(b=>b.w===w).map(row).join('')}</ul></div>`).join('');
+document.getElementById('final').innerHTML=B.slice(10).map(row).join('');
+document.getElementById('grid').innerHTML=B.map(b=>`<article class="card"><header><h3>${b.n}</h3><span class="w">${b.w} · tanks ${tk(b)}</span></header><ul>${b.s.map(x=>`<li>${x}</li>`).join('')}</ul>${b.g?`<div class="tags">${b.g.map(([c,x])=>`<span class="tag ${c}">${x}</span>`).join('')}</div>`:''}</article>`).join('');
+}
+</script>
+</body>
+</html>
